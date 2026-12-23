@@ -398,6 +398,42 @@ export default function App() {
               students={students}
               attendanceHistory={attendanceHistory}
               batches={batches}
+              onUpdateStudentAttendance={async (studentId, studentName, updates) => {
+                try {
+                  setSyncing(true);
+                  await api.updateStudentAttendance(studentId, updates);
+                  await refreshFromSql(true);
+                  showSqlNotice(`✅ Updated attendance for "${studentName}" in Turso database!`);
+                } catch (err) {
+                  alert('Update Error: ' + err.message);
+                } finally {
+                  setSyncing(false);
+                }
+              }}
+              onResetStudentAttendance={async (studentId, studentName) => {
+                try {
+                  setSyncing(true);
+                  await api.resetStudentAttendance(studentId);
+                  await refreshFromSql(true);
+                  showSqlNotice(`🔄 Reset attendance for "${studentName}" (profile kept safe)!`);
+                } catch (err) {
+                  alert('Reset Error: ' + err.message);
+                } finally {
+                  setSyncing(false);
+                }
+              }}
+              onResetAllAttendance={async () => {
+                try {
+                  setSyncing(true);
+                  await api.resetAllAttendance();
+                  await refreshFromSql(true);
+                  showSqlNotice(`🔄 All attendance sessions & records reset (students & teachers kept safe)!`);
+                } catch (err) {
+                  alert('Reset Error: ' + err.message);
+                } finally {
+                  setSyncing(false);
+                }
+              }}
             />
           )}
 

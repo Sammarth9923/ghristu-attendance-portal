@@ -478,6 +478,47 @@ export const sqlDb = {
     return true;
   },
 
+  // Admin: update specific attendance marks (P/A/L/E) for one student
+  async updateStudentAttendance(studentId, updates) {
+    await ensureDbReady();
+    const allowed = new Set(['P', 'A', 'L', 'E']);
+    const stmts = [];
+    for (const u of updates || []) {
+      if (u?.sessionId && allowed.has(u.status)) {
+        stmts.push({
+          sql: `INSERT INTO attendance_records (session_id, student_id, status)
+                VALUES (?, ?, ?)
+                ON CONFLICT(session_id, student_id) DO UPDATE SET status = excluded.status`,
+          args: [String(u.sessionId), String(studentId), u.status],
+        });
+      }
+    }
+    if (stmts.length > 0) {
+      await client.batch(stmts, 'write');
+    }
+    return { updated: stmts.length };
+  },
+
+  // Admin: reset attendance marks for a single student (keeps student profile intact)
+  async resetStudentAttendance(studentId) {
+    await ensureDbReady();
+    const res = await client.execute({
+      sql: 'DELETE FROM attendance_records WHERE student_id = ?',
+      args: [String(studentId)],
+    });
+    return { deleted: Number(res.rowsAffected || 0) };
+  },
+
+  // Admin: reset all attendance sessions & records (keeps students, teachers, admins, subjects, batches)
+  async resetAllAttendance() {
+    await ensureDbReady();
+    await client.batch(
+      ['DELETE FROM attendance_records', 'DELETE FROM attendance_sessions'],
+      'write'
+    );
+    return true;
+  },
+
   async getAttendance(batch = null, subject = null, date = null) {
     await ensureDbReady();
     let sql = 'SELECT * FROM attendance_sessions WHERE 1=1';

@@ -124,6 +124,43 @@ export const api = {
     return await res.json();
   },
 
+  async updateStudentAttendance(studentId, updates) {
+    const res = await fetch(`${API_BASE}/attendance/student/${encodeURIComponent(studentId)}`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ updates })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to update student attendance');
+    }
+    return await res.json();
+  },
+
+  async resetStudentAttendance(studentId) {
+    const res = await fetch(`${API_BASE}/attendance/student/${encodeURIComponent(studentId)}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders()
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to reset student attendance');
+    }
+    return await res.json();
+  },
+
+  async resetAllAttendance() {
+    const res = await fetch(`${API_BASE}/attendance`, {
+      method: 'DELETE',
+      headers: getAuthHeaders()
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to reset all attendance');
+    }
+    return await res.json();
+  },
+
   async resetData() {
     const res = await fetch(`${API_BASE}/reset`, {
       method: 'POST',
