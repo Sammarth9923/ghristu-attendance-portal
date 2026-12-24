@@ -72,6 +72,16 @@ export default function StudentManagement({
     return { attended, total, percent };
   };
 
+  const openAddModal = () => {
+    setBatch(activeBatchFilter !== 'ALL' ? activeBatchFilter : (batches[0] || 'FA1'));
+    setShowAddModal(true);
+  };
+
+  const openBulkModal = () => {
+    setBulkBatch(activeBatchFilter !== 'ALL' ? activeBatchFilter : (batches[0] || 'FA1'));
+    setShowBulkModal(true);
+  };
+
   const handleSingleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim() || !rollNo.trim() || !collegeId.trim()) return;
@@ -150,7 +160,7 @@ export default function StudentManagement({
 
         <div className="flex items-center space-x-3">
           <button
-            onClick={() => setShowBulkModal(true)}
+            onClick={openBulkModal}
             className="flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-dark-750 border border-purple-500/30 text-xs font-semibold text-slate-300 transition-colors"
           >
             <FileSpreadsheet className="w-4 h-4 text-fuchsia-400" />
@@ -158,11 +168,11 @@ export default function StudentManagement({
           </button>
 
           <button
-            onClick={() => setShowAddModal(true)}
+            onClick={openAddModal}
             className="flex items-center space-x-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-xs shadow-glow-gold transition-all active:scale-95"
           >
             <UserPlus className="w-4 h-4" />
-            <span>Add Student</span>
+            <span>{activeBatchFilter !== 'ALL' ? `Add to ${activeBatchFilter}` : 'Add Student'}</span>
           </button>
         </div>
       </div>
@@ -379,13 +389,13 @@ export default function StudentManagement({
               </p>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Batch Assignment ({batches.length} Active Batches) *
+                <label className="block text-xs font-medium text-amber-300 mb-1">
+                  Target Batch ({batches.length} Active Batches) *
                 </label>
                 <select
                   value={batch}
                   onChange={(e) => setBatch(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-dark-900 border border-purple-500/30 text-xs text-white font-semibold focus:outline-none focus:border-purple-500"
+                  className="w-full px-3 py-2.5 rounded-xl bg-dark-900 border border-amber-500/50 text-xs text-amber-200 font-bold focus:outline-none focus:border-amber-400"
                 >
                   {batches.map(b => (
                     <option key={b} value={b}>Batch {b}</option>
