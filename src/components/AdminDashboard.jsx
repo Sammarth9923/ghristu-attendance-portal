@@ -80,7 +80,7 @@ export default function AdminDashboard({
                 University Attendance Command Center
               </h1>
               <p className="text-xs text-purple-200/70 mt-1 max-w-xl">
-                G H Raisoni International Skill Tech University, Pune — Centralized monitoring for Batches <span className="text-amber-400 font-semibold">FA1 to FA7</span>, faculty assignments, and attendance compliance.
+                G H Raisoni International Skill Tech University, Pune — Centralized monitoring across <span className="text-amber-400 font-semibold">{batches.length} Active Batches</span>, faculty assignments, and attendance compliance.
               </p>
             </div>
 
@@ -112,7 +112,7 @@ export default function AdminDashboard({
           <div>
             <p className="text-xs font-medium text-purple-200/70">Total Enrolled</p>
             <p className="text-2xl font-black text-white mt-1">{totalStudents}</p>
-            <p className="text-[11px] text-amber-400 mt-1">Across FA1 – FA7</p>
+            <p className="text-[11px] text-amber-400 mt-1">Across {batches.length} Active Batches</p>
           </div>
           <div className="w-12 h-12 rounded-xl bg-amber-950/60 border border-amber-500/50 flex items-center justify-center text-amber-400 shadow-glow-gold">
             <Users className="w-6 h-6" />
@@ -174,7 +174,7 @@ export default function AdminDashboard({
             <div>
               <h2 className="text-base font-bold text-white flex items-center space-x-2">
                 <Layers className="w-4 h-4 text-amber-400" />
-                <span>Division Attendance (FA1 through FA7)</span>
+                <span>Division Attendance ({batches.length > 1 ? `${batches[0]} – ${batches[batches.length - 1]}` : batches[0] || 'Batches'})</span>
               </h2>
               <p className="text-xs text-purple-200/60 mt-0.5">Average attendance performance comparison by batch.</p>
             </div>

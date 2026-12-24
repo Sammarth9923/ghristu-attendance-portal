@@ -13,8 +13,11 @@ export default function Navbar({
   currentRole,
   currentAdmin,
   currentTeacher,
+  batches = ['FA1', 'FA2', 'FA3', 'FA4', 'FA5', 'FA6', 'FA7'],
   onLogout
 }) {
+  const batchLabel =
+    batches.length > 1 ? `Batches ${batches[0]} – ${batches[batches.length - 1]}` : `Batch ${batches[0] || ''}`;
   const todayFormatted = new Intl.DateTimeFormat('en-US', {
     weekday: 'short',
     month: 'short',
@@ -40,7 +43,7 @@ export default function Navbar({
               </span>
             </div>
             <p className="text-[11px] text-purple-200/70 truncate mt-0.5">
-              <span>Batches FA1 – FA7</span>
+              <span>{batchLabel} ({batches.length})</span>
               <span className="text-amber-400/90 font-semibold"> • A Vision Beyond</span>
             </p>
           </div>

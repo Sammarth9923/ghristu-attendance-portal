@@ -130,7 +130,7 @@ export default function TeacherManagement({
             </span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Add teachers, set their login credentials, and assign one or more subjects and batches (<span className="text-amber-400 font-semibold">FA1 to FA7</span>).
+            Add teachers, set their login credentials, and assign one or more subjects and batches (<span className="text-amber-400 font-semibold">{batches.length} Active Batches</span>).
           </p>
         </div>
 
@@ -420,13 +420,13 @@ export default function TeacherManagement({
                 </div>
               </div>
 
-              {/* Multi-Batch Selection (FA1 to FA7) */}
+              {/* Multi-Batch Selection */}
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center justify-between">
-                  <span>Assigned Batches (Select one or more from FA1 to FA7) *</span>
+                  <span>Assigned Batches (Select one or more from {batches.length} active batches) *</span>
                   <span className="text-[10px] text-fuchsia-400 font-semibold">{selectedBatches.length} selected</span>
                 </label>
-                <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                <div className="flex flex-wrap gap-2">
                   {batches.map((b) => {
                     const isChecked = selectedBatches.includes(b);
                     return (
@@ -434,7 +434,7 @@ export default function TeacherManagement({
                         type="button"
                         key={b}
                         onClick={() => toggleBatch(b)}
-                        className={`py-2 rounded-xl text-xs font-bold font-mono transition-all border ${
+                        className={`min-w-[52px] px-3 py-2 rounded-xl text-xs font-bold font-mono transition-all border ${
                           isChecked
                             ? 'bg-purple-600 border-purple-400 text-white shadow-glow-purple scale-105'
                             : 'bg-dark-850 border-purple-500/20 text-slate-400 hover:border-purple-500/30'

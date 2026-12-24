@@ -14,12 +14,15 @@ import {
   Database
 } from 'lucide-react';
 
-export default function Sidebar({ currentRole, activeTab, onSelectTab, currentTeacher }) {
+export default function Sidebar({ currentRole, activeTab, onSelectTab, currentTeacher, batches = ['FA1', 'FA2', 'FA3', 'FA4', 'FA5', 'FA6', 'FA7'] }) {
+  const batchRangeLabel =
+    batches.length > 1 ? `${batches[0]} – ${batches[batches.length - 1]}` : batches[0] || 'None';
+
   const adminMenuItems = [
     { id: 'admin-dashboard', label: 'Admin Dashboard', icon: LayoutDashboard },
     { id: 'teacher-management', label: 'Faculty Management', icon: UserPlus, badge: 'Add' },
     { id: 'student-directory', label: 'Student Directory', icon: Users },
-    { id: 'batch-overview', label: 'Batches FA1 - FA7', icon: Layers },
+    { id: 'batch-overview', label: `Batches (${batches.length})`, icon: Layers, badge: 'Add' },
     { id: 'attendance-reports', label: 'University Reports', icon: BarChart3 },
     { id: 'defaulters', label: 'Attendance Defaulters', icon: AlertTriangle, alertBadge: '< 75%' },
     { id: 'sql-console', label: 'SQL Database Engine', icon: Database, badge: 'SQL' },
@@ -108,15 +111,15 @@ export default function Sidebar({ currentRole, activeTab, onSelectTab, currentTe
       {/* Batches Quick Reference footer */}
       <div className="pt-4 mt-4 border-t border-purple-500/20 hidden md:block">
         <div className="p-3 rounded-xl bg-dark-950/80 border border-purple-500/20">
-          <p className="text-[11px] font-semibold text-purple-100 mb-2 flex items-center justify-between">
+          <p className="text-[11px] font-semibold text-purple-100 mb-2 flex items-center justify-between gap-2">
             <span>Skill Tech Batches</span>
-            <span className="text-amber-400 font-mono text-[10px]">FA1 – FA7</span>
+            <span className="text-amber-400 font-mono text-[10px] truncate">{batchRangeLabel}</span>
           </p>
-          <div className="grid grid-cols-4 gap-1">
-            {['FA1', 'FA2', 'FA3', 'FA4', 'FA5', 'FA6', 'FA7'].map((b) => (
+          <div className="flex flex-wrap gap-1">
+            {batches.map((b) => (
               <span
                 key={b}
-                className="text-center py-1 rounded bg-dark-850 border border-purple-500/25 text-[10px] font-mono text-purple-200"
+                className="text-center px-2 py-1 rounded bg-dark-850 border border-purple-500/25 text-[10px] font-mono text-purple-200"
               >
                 {b}
               </span>

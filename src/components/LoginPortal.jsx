@@ -124,7 +124,7 @@ export default function LoginPortal({ onLoginSuccess, teachers }) {
             </div>
 
             <p className="text-xs text-purple-200/75 max-w-md mx-auto">
-              Smart Attendance & Academic Portal • Batches <span className="text-amber-300 font-semibold">FA1 – FA7</span>
+              Smart Attendance & Academic Portal • <span className="text-amber-300 font-semibold">All Active University Batches</span>
             </p>
           </div>
         </div>
@@ -276,7 +276,7 @@ export default function LoginPortal({ onLoginSuccess, teachers }) {
                   </div>
                   <div>
                     <h2 className="text-base font-bold text-white">Faculty & Teacher Portal</h2>
-                    <p className="text-[11px] text-purple-200/60">Roll-call & student registry for Batches FA1 to FA7</p>
+                    <p className="text-[11px] text-purple-200/60">Roll-call & student registry for all assigned batches</p>
                   </div>
                 </div>
 

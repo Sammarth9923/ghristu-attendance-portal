@@ -133,7 +133,7 @@ export default function DefaultersView({
     if (!onResetAllAttendance) return;
     if (
       !confirm(
-        `Reset ALL attendance sessions and records across the entire university?\n\nThis will keep ALL ${students.length} students, teachers, Supreme Admins, batches (FA1–FA7), and subjects safe.`
+        `Reset ALL attendance sessions and records across the entire university?\n\nThis will keep ALL ${students.length} students, teachers, Supreme Admins, batches (${batches.length}), and subjects safe.`
       )
     ) {
       return;

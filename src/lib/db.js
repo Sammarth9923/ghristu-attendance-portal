@@ -214,6 +214,17 @@ function rowToPlainObject(row) {
   return obj;
 }
 
+function naturalBatchSort(a, b) {
+  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+}
+
+function normalizeBatchCode(raw) {
+  return String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, '');
+}
+
 export const sqlDb = {
   async findAdmin(username, password) {
     await ensureDbReady();
@@ -632,11 +643,90 @@ export const sqlDb = {
     });
   },
 
+  async getBatches() {
+    await ensureDbReady();
+    const res = await client.execute('SELECT batch_code, description, created_at FROM batches');
+    return res.rows
+      .map((r) => ({
+        code: String(r.batch_code),
+        description: r.description ? String(r.description) : '',
+        createdAt: r.created_at ? String(r.created_at) : '',
+      }))
+      .sort((a, b) => naturalBatchSort(a.code, b.code));
+  },
+
+  async addBatch(batchCode, description = '') {
+    await ensureDbReady();
+    const code = normalizeBatchCode(batchCode);
+    if (!code || !/^[A-Z0-9_-]{2,20}$/.test(code)) {
+      const err = new Error('Batch code must be 2-20 characters (letters, numbers, - or _ only, e.g. FA8 or FB1).');
+      err.status = 400;
+      throw err;
+    }
+
+    const existing = await client.execute({
+      sql: 'SELECT batch_code FROM batches WHERE UPPER(batch_code) = UPPER(?)',
+      args: [code],
+    });
+    if (existing.rows.length > 0) {
+      const err = new Error(`Batch "${code}" already exists.`);
+      err.status = 409;
+      throw err;
+    }
+
+    const desc = String(description || '').trim() || `Engineering Batch ${code}`;
+    await client.execute({
+      sql: 'INSERT INTO batches (batch_code, description) VALUES (?, ?)',
+      args: [code, desc],
+    });
+
+    return { code, description: desc };
+  },
+
+  async deleteBatch(batchCode) {
+    await ensureDbReady();
+    const code = normalizeBatchCode(batchCode);
+    const existing = await client.execute({
+      sql: 'SELECT batch_code FROM batches WHERE batch_code = ?',
+      args: [code],
+    });
+    if (existing.rows.length === 0) {
+      const err = new Error(`Batch "${code}" not found.`);
+      err.status = 404;
+      throw err;
+    }
+
+    // Safety guard: never silently cascade-delete real student or attendance data
+    const [stuRes, sessRes] = await Promise.all([
+      client.execute({ sql: 'SELECT COUNT(*) as cnt FROM students WHERE batch_code = ?', args: [code] }),
+      client.execute({ sql: 'SELECT COUNT(*) as cnt FROM attendance_sessions WHERE batch_code = ?', args: [code] }),
+    ]);
+    const studentCount = Number(stuRes.rows[0]?.cnt || 0);
+    const sessionCount = Number(sessRes.rows[0]?.cnt || 0);
+
+    if (studentCount > 0 || sessionCount > 0) {
+      const err = new Error(
+        `Cannot delete Batch "${code}" because it has ${studentCount} student(s) and ${sessionCount} attendance session(s). Remove or move them first.`
+      );
+      err.status = 409;
+      throw err;
+    }
+
+    await client.batch(
+      [
+        { sql: 'DELETE FROM teacher_batches WHERE batch_code = ?', args: [code] },
+        { sql: 'DELETE FROM batches WHERE batch_code = ?', args: [code] },
+      ],
+      'write'
+    );
+    return { deleted: code };
+  },
+
   async getState(user = null) {
     await ensureDbReady();
     const isAdmin = Boolean(user && (user.role === 'admin' || user.role === 'supreme_admin'));
     const [batchRes, subRes, adminRes, teachers, students, attendance] = await Promise.all([
-      client.execute('SELECT batch_code FROM batches ORDER BY batch_code ASC'),
+      client.execute('SELECT batch_code FROM batches'),
       client.execute('SELECT subject_name FROM subjects ORDER BY subject_name ASC'),
       isAdmin
         ? client.execute('SELECT username, name, role, role_title as roleTitle, badge FROM admins')
@@ -647,7 +737,7 @@ export const sqlDb = {
     ]);
 
     return {
-      batches: batchRes.rows.map((r) => String(r.batch_code)),
+      batches: batchRes.rows.map((r) => String(r.batch_code)).sort(naturalBatchSort),
       subjects: subRes.rows.map((r) => String(r.subject_name)),
       adminAccounts: adminRes.rows.map(rowToPlainObject),
       teachers: isAdmin ? teachers : teachers.filter((t) => t.id === user?.sub),

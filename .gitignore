@@ -10,3 +10,6 @@ data/*.sqlite-shm
 data/.session_secret
 data/ghristu_backup.json
 *.log
+
+.vercel
+.env*

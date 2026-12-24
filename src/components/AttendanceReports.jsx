@@ -23,7 +23,8 @@ export default function AttendanceReports({
   subjects, 
   attendanceHistory,
   currentTeacher,
-  currentRole
+  currentRole,
+  initialBatch
 }) {
   const allowedBatches = currentRole === 'teacher' && currentTeacher?.batches?.length 
     ? currentTeacher.batches 
@@ -33,8 +34,16 @@ export default function AttendanceReports({
     ? currentTeacher.subjects 
     : subjects;
 
-  const [selectedBatch, setSelectedBatch] = useState(allowedBatches[0] || 'FA1');
+  const [selectedBatch, setSelectedBatch] = useState(
+    initialBatch && batches.includes(initialBatch) ? initialBatch : allowedBatches[0] || 'FA1'
+  );
   const [selectedSubject, setSelectedSubject] = useState('ALL');
+
+  React.useEffect(() => {
+    if (initialBatch && batches.includes(initialBatch)) {
+      setSelectedBatch(initialBatch);
+    }
+  }, [initialBatch, batches]);
 
   // Filter students by selected batch
   const batchStudents = useMemo(() => {
@@ -160,14 +169,14 @@ export default function AttendanceReports({
         <div className="glass-panel p-4 rounded-xl border border-purple-500/20">
           <label className="block text-xs font-medium text-slate-400 mb-1.5 flex items-center space-x-1.5">
             <Layers className="w-3.5 h-3.5 text-fuchsia-400" />
-            <span>Filter by Batch (FA1 to FA7)</span>
+            <span>Filter by Batch ({batches.length} Active)</span>
           </label>
-          <div className="grid grid-cols-7 gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {batches.map(b => (
               <button
                 key={b}
                 onClick={() => setSelectedBatch(b)}
-                className={`py-2 rounded-lg text-xs font-mono font-bold transition-all border ${
+                className={`px-3 py-2 rounded-lg text-xs font-mono font-bold transition-all border ${
                   selectedBatch === b
                     ? 'bg-purple-600 border-purple-400 text-white shadow-glow-purple'
                     : 'bg-dark-900 border-purple-500/20 text-slate-400 hover:text-slate-200'

@@ -201,7 +201,7 @@ export default function AttendanceMarker({
               </span>
             </h1>
             <p className="text-xs text-slate-400 mt-1">
-              Select your subject and batch (FA1 to FA7), verify student roll call, and submit attendance.
+              Select your subject and batch ({batches.length} active batches), verify student roll call, and submit attendance.
             </p>
           </div>
 

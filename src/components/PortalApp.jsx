@@ -24,6 +24,7 @@ export default function App() {
   // Auth state: null | { type: 'admin', user: {...} } | { type: 'teacher', teacher: {...} }
   const [authSession, setAuthSession] = useState(null);
   const [activeTab, setActiveTab] = useState('admin-dashboard');
+  const [selectedReportBatch, setSelectedReportBatch] = useState(null);
 
   // Core Relational Data from SQLite
   const [batches, setBatches] = useState(['FA1', 'FA2', 'FA3', 'FA4', 'FA5', 'FA6', 'FA7']);
@@ -199,6 +200,33 @@ export default function App() {
     }
   };
 
+  const handleAddBatch = async (batchData) => {
+    try {
+      setSyncing(true);
+      const created = await api.addBatch(batchData);
+      await refreshFromSql(true);
+      showSqlNotice(`💾 Added new Batch "${created.code}" directly to Turso SQLite database!`);
+      return created;
+    } catch (err) {
+      throw err;
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleDeleteBatch = async (batchCode) => {
+    try {
+      setSyncing(true);
+      await api.deleteBatch(batchCode);
+      await refreshFromSql(true);
+      showSqlNotice(`🗑️ Deleted empty Batch "${batchCode}" from database`);
+    } catch (err) {
+      alert('SQL Error: ' + err.message);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const handleResetData = async () => {
     if (confirm('Reset entire SQL database (SQLite 3) to fresh relational seed data?')) {
       try {
@@ -262,6 +290,7 @@ export default function App() {
         currentRole={currentRole}
         currentAdmin={currentAdmin}
         currentTeacher={currentTeacher}
+        batches={batches}
         onLogout={handleLogout}
       />
 
@@ -275,6 +304,7 @@ export default function App() {
             activeTab={activeTab}
             onSelectTab={setActiveTab}
             currentTeacher={currentTeacher}
+            batches={batches}
           />
         </div>
 
@@ -387,9 +417,12 @@ export default function App() {
               students={students}
               teachers={teachers}
               attendanceHistory={attendanceHistory}
-              onSelectBatch={() => {
+              onSelectBatch={(batchCode) => {
+                setSelectedReportBatch(batchCode);
                 setActiveTab('attendance-reports');
               }}
+              onAddBatch={handleAddBatch}
+              onDeleteBatch={handleDeleteBatch}
             />
           )}
 
@@ -474,6 +507,7 @@ export default function App() {
               attendanceHistory={attendanceHistory}
               currentTeacher={currentTeacher}
               currentRole={currentRole}
+              initialBatch={selectedReportBatch}
             />
           )}
 

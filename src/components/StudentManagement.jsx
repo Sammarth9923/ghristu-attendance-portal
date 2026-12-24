@@ -144,7 +144,7 @@ export default function StudentManagement({
             </span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Register students into batches <span className="text-amber-400 font-semibold">FA1 to FA7</span> with separate <strong>Roll No</strong> and <strong>ISTU No</strong>.
+            Register students into any active batch (<span className="text-amber-400 font-semibold">{batches.length} Active Batches</span>) with separate <strong>Roll No</strong> and <strong>ISTU No</strong>.
           </p>
         </div>
 
@@ -380,7 +380,7 @@ export default function StudentManagement({
 
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Batch Assignment (FA1 to FA7) *
+                  Batch Assignment ({batches.length} Active Batches) *
                 </label>
                 <select
                   value={batch}

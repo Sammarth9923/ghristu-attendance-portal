@@ -161,6 +161,31 @@ export const api = {
     return await res.json();
   },
 
+  async addBatch(data) {
+    const res = await fetch(`${API_BASE}/batches`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to add batch');
+    }
+    return await res.json();
+  },
+
+  async deleteBatch(batchCode) {
+    const res = await fetch(`${API_BASE}/batches/${encodeURIComponent(batchCode)}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders()
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to delete batch');
+    }
+    return await res.json();
+  },
+
   async resetData() {
     const res = await fetch(`${API_BASE}/reset`, {
       method: 'POST',
